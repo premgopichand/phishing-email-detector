@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phishing Email Detector</title>
+<style>
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f4f6f8;
+        color: #222;
+        margin: 0;
+        padding: 30px 15px;
+    }
+    .container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    h1 {
+        font-size: 26px;
+        margin-bottom: 4px;
+    }
+    .subtitle {
+        color: #666;
+        margin-top: 0;
+        font-size: 14px;
+    }
+    .box {
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 20px;
+        margin-top: 15px;
+    }
+    textarea {
+        width: 100%;
+        min-height: 160px;
+        padding: 10px;
+        font-size: 14px;
+        font-family: inherit;
+        border: 1px solid #bbb;
+        border-radius: 4px;
+        box-sizing: border-box;
+        resize: vertical;
+    }
+    textarea:focus {
+        outline: none;
+        border-color: #2b6cb0;
+    }
+    .samples {
+        margin-bottom: 10px;
+        font-size: 13px;
+        color: #666;
+    }
+    .samples button {
+        background: none;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 4px 10px;
+        font-size: 13px;
+        cursor: pointer;
+        margin-left: 5px;
+        color: #444;
+    }
+    .samples button:hover {
+        background: #eee;
+    }
+    input[type="submit"] {
+        background: #2b6cb0;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 10px 24px;
+        font-size: 15px;
+        cursor: pointer;
+        margin-top: 12px;
+    }
+    input[type="submit"]:hover {
+        background: #245a94;
+    }
+    .result-phishing { border-left: 5px solid #c53030; }
+    .result-safe { border-left: 5px solid #2f855a; }
+    .result-phishing h2 { color: #c53030; margin-top: 0; }
+    .result-safe h2 { color: #2f855a; margin-top: 0; }
+    .bar {
+        background: #e2e8f0;
+        border-radius: 4px;
+        height: 12px;
+        margin: 6px 0 14px;
+    }
+    .bar div {
+        height: 100%;
+        border-radius: 4px;
+    }
+    .bar .phishing { background: #c53030; }
+    .bar .safe { background: #2f855a; }
+    .label-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: #555;
+    }
+    .terms {
+        font-size: 14px;
+        color: #444;
+        margin-top: 10px;
+    }
+    footer {
+        font-size: 12px;
+        color: #888;
+        margin-top: 25px;
+        text-align: center;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Phishing Email Detector</h1>
+    <p class="subtitle">Paste an email below to check if it looks like a phishing attempt.</p>
+
+    <form method="post" class="box">
+        <div class="samples">
+            Try a sample:
+            <button type="button" onclick="fillSample('phishing')">suspicious email</button>
+            <button type="button" onclick="fillSample('safe')">normal email</button>
+            <button type="button" onclick="fillSample('clear')">clear</button>
+        </div>
+        <textarea name="email_text" id="email_text" placeholder="Enter email text here...">{{ email_text }}</textarea><br>
+        <input type="submit" value="Check Email">
+    </form>
+
+    {% if result %}
+    {% set is_phishing = result.label == 'Phishing Email' %}
+    <div class="box {{ 'result-phishing' if is_phishing else 'result-safe' }}">
+        <h2>{{ result.label }}</h2>
+        <div class="label-row">
+            <span>Phishing</span>
+            <span>{{ (result.probabilities['Phishing Email'] * 100) | round(1) }}%</span>
+        </div>
+        <div class="bar"><div class="phishing" style="width: {{ (result.probabilities['Phishing Email'] * 100) | round(1) }}%"></div></div>
+        <div class="label-row">
+            <span>Safe</span>
+            <span>{{ (result.probabilities['Safe Email'] * 100) | round(1) }}%</span>
+        </div>
+        <div class="bar"><div class="safe" style="width: {{ (result.probabilities['Safe Email'] * 100) | round(1) }}%"></div></div>
+        {% if result.top_terms %}
+        <div class="terms">Words that influenced this result: <b>{{ result.top_terms | join(', ') }}</b></div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <footer>Also usable as an API: POST /api/predict with {"email_text": "..."}</footer>
+</div>
+
+<script>
+    var samples = {
+        phishing: "Congratulations! You have won a free vacation prize. Click here now to claim your reward before it expires!",
+        safe: "Hi team, attaching the meeting notes from today's sprint planning. We agreed to move the release to Thursday so QA has an extra day. Let me know if I missed anything. Thanks, Priya",
+        clear: ""
+    };
+    function fillSample(kind) {
+        document.getElementById('email_text').value = samples[kind];
+    }
+</script>
+</body>
+</html>
